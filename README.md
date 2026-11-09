@@ -1,26 +1,28 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F2027,50:203A43,100:2C5364&height=220&section=header&text=FACE%20RECOGNITION&fontSize=38&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=SMART%20ATTENDANCE%20SYSTEM&descSize=18&descAlignY=58" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:050816,40:0B3B5A,100:00D9FF&height=230&section=header&text=FACE%20RECOGNITION&fontSize=42&fontColor=FFFFFF&animation=fadeIn&fontAlignY=35&desc=INTELLIGENT%20ATTENDANCE%20SYSTEM&descSize=17&descAlignY=58" width="100%"/>
 
 <br/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=3000&pause=1000&color=00D9FF&center=true&vCenter=true&width=650&lines=Smart+%E2%80%A2+Fast+%E2%80%A2+Automated;AI-Powered+Face+Recognition;Automated+Student+Attendance;Built+with+Python+%26+OpenCV" alt="Typing SVG"/>
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=21&duration=2500&pause=900&color=00D9FF&center=true&vCenter=true&width=700&lines=AI-Powered+Attendance+Automation;Real-Time+Face+Recognition;Smart+Student+Identification;Built+with+Python+%26+OpenCV" />
 
 <br/><br/>
 
-![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge\&logo=python\&logoColor=white)
-![OpenCV](https://img.shields.io/badge/OpenCV-Computer_Vision-5C3EE8?style=for-the-badge\&logo=opencv\&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge\&logo=sqlite\&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-Scientific_Computing-013243?style=for-the-badge\&logo=numpy\&logoColor=white)
+<p>
+  <img src="https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
+  <img src="https://img.shields.io/badge/OpenCV-Computer_Vision-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white"/>
+  <img src="https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white"/>
+</p>
 
-![Status](https://img.shields.io/badge/Project-Under_Development-FFB020?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-00C853?style=flat-square)
+<p>
+  <img src="https://img.shields.io/badge/NumPy-Processing-013243?style=flat-square&logo=numpy"/>
+  <img src="https://img.shields.io/badge/Status-Under_Development-yellow?style=flat-square"/>
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square"/>
+</p>
 
-<br/>
+### ⚡ Smart Attendance. Powered by Intelligence.
 
-**🎯 Making Attendance Smarter with Computer Vision**
-
-*A Python-based application that recognizes registered faces and records student attendance with date and time.*
+**A modern Python-based attendance management system that identifies registered students using facial recognition and automatically records attendance with date and time.**
 
 <br/>
 
@@ -28,105 +30,98 @@
 
 ---
 
-## 🌟 About The Project
-
-<table>
-<tr>
-<td width="60%">
-
-### 🚀 Attendance, Reimagined
-
-The **Face Recognition Attendance System** is an intelligent attendance management application built using Python and computer vision.
-
-By using a webcam, the system detects faces, identifies registered students, and records attendance automatically.
-
-🎯 **Our Mission**
-
-To simplify attendance management by reducing manual work and improving the speed and convenience of recording attendance.
-
-</td>
-<td width="40%" align="center">
-
-<img src="https://img.shields.io/badge/AI-Face_Recognition-00D9FF?style=for-the-badge&logo=opencv&logoColor=white"/>
-
-<br/><br/>
-
-<img src="https://img.shields.io/badge/Mode-Real--Time-7C4DFF?style=for-the-badge"/>
-
-<br/><br/>
-
-<img src="https://img.shields.io/badge/Storage-SQLite-00C853?style=for-the-badge&logo=sqlite&logoColor=white"/>
-
-</td>
-</tr>
-</table>
-
----
-
-## ✨ Key Features
-
-<table>
-<tr>
-<td width="50%">
-
-### 👤 Student Management
-
-* ➕ Register new students
-* 🪪 Store names and roll numbers
-* 📸 Capture student face images
-* 🗂️ Manage student records
-
-</td>
-<td width="50%">
-
-### 🤖 Face Recognition
-
-* 📷 Real-time webcam access
-* 🔍 Automatic face detection
-* 🧠 Identify registered students
-* 🖥️ Display recognition results
-
-</td>
-</tr>
-<tr>
-<td width="50%">
-
-### ✅ Smart Attendance
-
-* ⚡ Automatic attendance marking
-* 📅 Record attendance dates
-* ⏰ Store attendance timestamps
-* 🛡️ Prevent duplicate entries
-
-</td>
-<td width="50%">
-
-### 📊 Reports & Database
-
-* 📋 View attendance history
-* 🔎 Search student records
-* 🗓️ Filter attendance by date
-* 📤 Export attendance to CSV
-
-</td>
-</tr>
-</table>
-
----
-
-## 🛠️ Tech Stack
+## 🌌 Overview
 
 <div align="center">
 
-| Technology              | Purpose                           |
-| :---------------------- | :-------------------------------- |
-| 🐍 **Python**           | Core application logic            |
-| 👁️ **OpenCV**          | Webcam access and computer vision |
-| 🧠 **Face Recognition** | Face identification               |
-| 🔢 **NumPy**            | Numerical processing              |
-| 🗄️ **SQLite**          | Local database management         |
-| 📄 **CSV**              | Attendance data export            |
-| 🖥️ **Tkinter / Flask** | Optional user interface           |
+### Rethinking Traditional Attendance Management
+
+</div>
+
+The **Face Recognition Attendance System** is an intelligent application developed using Python, OpenCV, and Computer Vision.
+
+The system uses a webcam to detect and recognize registered students. Once a student's face is successfully identified, their attendance is automatically recorded in the database along with the current date and time.
+
+Instead of spending time on manual attendance, this application provides a smarter and more efficient approach to attendance management.
+
+### 🎯 Core Objectives
+
+- Automate traditional attendance procedures.
+- Identify registered students through facial recognition.
+- Reduce repetitive manual work.
+- Maintain organized attendance records.
+- Provide a foundation for intelligent attendance management.
+
+---
+
+## ✨ Features & Capabilities
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 👤 Student Management
+
+- Register new students.
+- Store student names.
+- Maintain roll numbers.
+- Capture student face images.
+- Manage student information.
+
+</td>
+<td width="50%" valign="top">
+
+### 📸 Face Recognition
+
+- Real-time webcam access.
+- Automatic face detection.
+- Registered face identification.
+- Display recognized student details.
+- Facial feature comparison.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ⚡ Attendance Automation
+
+- Automatic attendance marking.
+- Date and time recording.
+- Duplicate entry prevention.
+- Student attendance tracking.
+- Database storage.
+
+</td>
+<td width="50%" valign="top">
+
+### 📊 Reports & Analytics
+
+- View attendance history.
+- Search student records.
+- Filter records by date.
+- Export attendance to CSV.
+- Maintain attendance reports.
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🛠️ Technology Stack
+
+<div align="center">
+
+| Technology | Description |
+|:---|:---|
+| ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) | Main programming language |
+| ![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white) | Image processing and webcam |
+| Face Recognition | Facial identification |
+| ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white) | Numerical computation |
+| ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white) | Database management |
+| CSV | Attendance data export |
+| Tkinter / Flask | Optional application interface |
 
 </div>
 
@@ -135,58 +130,63 @@ To simplify attendance management by reducing manual work and improving the spee
 ## 🏗️ System Architecture
 
 ```text
-                    ┌──────────────────────┐
-                    │        USER          │
-                    └──────────┬───────────┘
+                  ┌────────────────────────┐
+                  │         USER           │
+                  └────────────┬───────────┘
                                │
-                    ┌──────────▼───────────┐
-                    │   APPLICATION UI     │
-                    └──────────┬───────────┘
+                  ┌────────────▼───────────┐
+                  │    APPLICATION UI      │
+                  └────────────┬───────────┘
                                │
-               ┌───────────────┴──────────────┐
-               │                              │
-      ┌────────▼────────┐           ┌─────────▼────────┐
-      │    STUDENT      │           │   ATTENDANCE     │
-      │  REGISTRATION   │           │     MODULE       │
-      └────────┬────────┘           └─────────┬────────┘
-               │                              │
-      ┌────────▼────────┐           ┌─────────▼────────┐
-      │  FACE CAPTURE   │           │  WEBCAM ACCESS   │
-      └────────┬────────┘           └─────────┬────────┘
-               │                              │
-      ┌────────▼────────┐           ┌─────────▼────────┐
-      │ FACE ENCODING   │           │ FACE DETECTION   │
-      └────────┬────────┘           └─────────┬────────┘
-               │                              │
-               └──────────────┬───────────────┘
-                              │
-                    ┌─────────▼─────────┐
-                    │ FACE RECOGNITION  │
-                    └─────────┬─────────┘
-                              │
-                    ┌─────────▼─────────┐
-                    │  SQLITE DATABASE  │
-                    └─────────┬─────────┘
-                              │
-                    ┌─────────▼─────────┐
-                    │ REPORTS & HISTORY │
-                    └───────────────────┘
+                ┌──────────────┴──────────────┐
+                │                             │
+       ┌────────▼────────┐          ┌─────────▼────────┐
+       │ STUDENT         │          │ ATTENDANCE       │
+       │ REGISTRATION    │          │ MANAGEMENT       │
+       └────────┬────────┘          └─────────┬────────┘
+                │                             │
+       ┌────────▼────────┐          ┌─────────▼────────┐
+       │ FACE CAPTURE    │          │ WEBCAM ACCESS    │
+       └────────┬────────┘          └─────────┬────────┘
+                │                             │
+       ┌────────▼────────┐          ┌─────────▼────────┐
+       │ FACE ENCODING   │          │ FACE DETECTION   │
+       └────────┬────────┘          └─────────┬────────┘
+                │                             │
+                └──────────────┬──────────────┘
+                               │
+                  ┌────────────▼───────────┐
+                  │  FACE RECOGNITION      │
+                  └────────────┬───────────┘
+                               │
+                  ┌────────────▼───────────┐
+                  │  STUDENT IDENTIFICATION│
+                  └────────────┬───────────┘
+                               │
+                  ┌────────────▼───────────┐
+                  │   SQLITE DATABASE      │
+                  └────────────┬───────────┘
+                               │
+                  ┌────────────▼───────────┐
+                  │   REPORTS & HISTORY    │
+                  └────────────────────────┘
 ```
 
 ---
 
-## ⚙️ How It Works
+## 🔄 How It Works
 
 <div align="center">
 
-| Step | Process            | Description                                 |
-| :--: | :----------------- | :------------------------------------------ |
-|  01  | 📝 Registration    | Register students with their details        |
-|  02  | 📸 Face Capture    | Capture face images using a webcam          |
-|  03  | 🧠 Face Processing | Extract facial features for identification  |
-|  04  | 🔍 Recognition     | Compare detected faces with registered data |
-|  05  | ✅ Attendance       | Record recognized students' attendance      |
-|  06  | 📊 Reporting       | View, search, and export attendance records |
+| Step | Process | Description |
+|:---:|:---|:---|
+| 01 | 📝 Registration | Register student details |
+| 02 | 📷 Face Capture | Capture student face through webcam |
+| 03 | 🧠 Face Processing | Extract facial features |
+| 04 | 🔍 Recognition | Compare detected face with registered faces |
+| 05 | ✅ Attendance | Record attendance automatically |
+| 06 | 🗄️ Storage | Save attendance in SQLite |
+| 07 | 📊 Reports | View and export attendance records |
 
 </div>
 
@@ -197,44 +197,49 @@ To simplify attendance management by reducing manual work and improving the spee
 ```text
 Face-Recognition-Attendance/
 │
-├── 📁 dataset/              # Student face images
-├── 📁 encodings/            # Saved face features (if used)
-├── 📁 attendance/           # Exported attendance reports
+├── 📁 dataset/
+│   └── Student face images
 │
-├── 📄 main.py               # Application entry point
-├── 📄 face_recognition.py   # Face recognition logic
-├── 📄 attendance.py         # Attendance management
-├── 📄 database.py           # SQLite operations
-├── 📄 requirements.txt      # Python dependencies
-├── 📄 .gitignore            # Files excluded from Git
-└── 📄 README.md              # Project documentation
+├── 📁 encodings/
+│   └── Face encoding data
+│
+├── 📁 attendance/
+│   └── Attendance reports
+│
+├── 📄 main.py
+├── 📄 face_recognition.py
+├── 📄 attendance.py
+├── 📄 database.py
+├── 📄 requirements.txt
+├── 📄 .gitignore
+└── 📄 README.md
 ```
 
-*Note: This is a suggested structure. Adjust the filenames and folders to match your actual project.*
+> Note: This is a suggested folder structure. Update it to match your actual project files.
 
 ---
 
-## 🚀 Getting Started
+## ⚙️ Installation & Setup
 
-### 1️⃣ Clone the Repository
+### 01. Clone Repository
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-### 2️⃣ Open the Project
+### 02. Navigate to Project
 
 ```bash
 cd Face-Recognition-Attendance
 ```
 
-### 3️⃣ Create a Virtual Environment
+### 03. Create Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-### 4️⃣ Activate the Environment
+### 04. Activate Virtual Environment
 
 **Windows PowerShell**
 
@@ -242,77 +247,80 @@ python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-**Windows Command Prompt**
+**Windows CMD**
 
 ```cmd
 venv\Scripts\activate
 ```
 
-### 5️⃣ Install Dependencies
+### 05. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6️⃣ Run the Application
+### 06. Run Application
 
 ```bash
 python main.py
 ```
 
-> ⚠️ Make sure the required dependencies, webcam permissions, and application files are configured before running the project.
+---
+
+## 📦 Dependencies
+
+Example `requirements.txt`:
+
+```text
+opencv-python
+numpy
+face-recognition
+```
+
+Additional packages may be required depending on the actual implementation.
 
 ---
 
 ## 🔮 Future Enhancements
 
-* 🌐 Web-based attendance dashboard
-* 📱 Mobile-friendly interface
-* 📈 Attendance analytics and charts
-* 📧 Automated absence notifications
-* 🔐 Secure student and administrator login
-* 📥 Excel and PDF report generation
-* 🛡️ Optional liveness detection to help prevent photo-based spoofing
+The project can be extended with the following improvements:
+
+- 🌐 Modern web-based dashboard.
+- 📱 Mobile-friendly attendance interface.
+- 📈 Interactive attendance analytics.
+- 📤 Excel and PDF report generation.
+- 🔔 Automated absence notifications.
+- 🔐 Secure administrator authentication.
+- 🛡️ Face liveness detection.
+- ☁️ Cloud database integration.
 
 ---
 
-## 🔒 Privacy & Security
+## 🔐 Privacy & Security
 
-* 🔐 Restrict access to facial data and attendance records.
-* 🗄️ Store student information securely.
-* 👥 Obtain appropriate consent before collecting facial data.
-* 🧹 Define a retention policy for biometric information.
-* 🛡️ Protect database files and exported reports.
+Student facial information is sensitive biometric data. The application should:
 
-**Note:** Face recognition can make mistakes. Attendance records should support correction and manual review.
+- Obtain appropriate consent before collecting facial data.
+- Restrict access to registered student information.
+- Protect facial images and database files.
+- Provide options to correct incorrect attendance.
+- Define a suitable data retention and deletion policy.
 
----
-
-## 🎯 Project Goals
-
-<div align="center">
-
-| Goal             | Benefit                                  |
-| :--------------- | :--------------------------------------- |
-| ⚡ Automation     | Reduce manual attendance work            |
-| 🎯 Recognition   | Identify registered students             |
-| 🗄️ Organization | Maintain structured attendance records   |
-| 📊 Accessibility | Make attendance history easier to review |
-| 🚀 Extensibility | Support future improvements              |
-
-</div>
+**Important:** Face recognition is not always perfect. Recognition results should be reviewed when uncertain, and appropriate manual attendance correction should be available.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions, suggestions, and improvements are welcome!
+Contributions are welcome!
 
-1. Fork the repository.
-2. Create a feature branch.
-3. Commit your changes.
-4. Push the branch.
-5. Open a Pull Request.
+If you have ideas to improve this project:
+
+1. Fork this repository.
+2. Create a new branch.
+3. Make your improvements.
+4. Commit your changes.
+5. Submit a Pull Request.
 
 ---
 
@@ -320,15 +328,21 @@ Contributions, suggestions, and improvements are welcome!
 
 <div align="center">
 
-### Built with 💙 using Python
+### THIRUSENTHILKUMAR C
 
-**Face Recognition Attendance System**
+**Full Stack Developer | UI/UX Designer | Computer Science Student**
 
-*Smart Technology. Simple Attendance. Better Management.*
+Building practical solutions using technology and creativity.
 
 <br/>
 
-⭐ If you find this project useful, consider giving the repository a star!
+<a href="https://github.com/ThirusenthilkumarC">
+<img src="https://img.shields.io/badge/GitHub-ThirusenthilkumarC-181717?style=for-the-badge&logo=github"/>
+</a>
+
+<br/><br/>
+
+**💙 Designed & Developed with Passion**
 
 </div>
 
@@ -336,8 +350,16 @@ Contributions, suggestions, and improvements are welcome!
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2C5364,50:203A43,100:0F2027&height=120&section=footer" width="100%"/>
+### ⭐ Support This Project
 
-**© 2026 Face Recognition Attendance System · MIT License**
+If you find this project interesting, please consider giving it a ⭐ on GitHub!
+
+**Every Star Motivates Further Development!**
+
+<br/>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00D9FF,50:0B3B5A,100:050816&height=130&section=footer" width="100%"/>
+
+**© 2026 Face Recognition Attendance System | MIT License**
 
 </div>

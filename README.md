@@ -1,53 +1,82 @@
-# FaceAttend — Enterprise Face Recognition Attendance System
+# Smart Attendance System — Face Recognition & Biometric Management
 
-A modern, enterprise-grade, high-performance Login Interface built for **Face Recognition Attendance Systems**. Designed with a **Pure White + Emerald Green** theme inspired by modern biometric SaaS applications.
+A modern, enterprise-grade, high-performance web application built with **React.js**, **Tailwind CSS**, **Recharts**, and **Lucide React**. Designed with a **Pure White + Emerald Green** theme.
 
 ---
 
-## 🎨 Design System & Color Palette
+## 🎨 Design Theme & Palette
 
 | Token | Hex Code | Purpose |
 |---|---|---|
-| **Background** | `#FFFFFF` | Pure white interface, clean cards and views |
-| **Primary Green** | `#22C55E` | Buttons, active badges, biometric indicators, logo mark |
+| **Background** | `#FFFFFF` | Pure white interface, cards, and canvas |
+| **Primary Green** | `#22C55E` | Buttons, active markers, biometric indicators, logo mark |
 | **Dark Green** | `#16A34A` | Hover states, active text accents, focus outlines |
 | **Light Green** | `#DCFCE7` | Pill badges, subtle glowing auras, icon containers |
-| **Heading** | `#374151` | Primary titles, input labels, key emphasis text |
-| **Description** | `#9CA3AF` | Subtitles, field placeholders, tertiary text |
+| **Text** | `#0F172A` | Primary headings, body text, data numbers (Slate 900) |
 | **Border** | `#E5E7EB` | Soft borders, separators, input outlines |
 
 ---
 
-## 🖥️ Layout & Features
+## 🖥️ Application Architecture
 
-### 1. Left Section (Branding & Biometric Showcase)
-- **FaceAttend Branding:** Emerald green logo with biometric icon and Enterprise badge.
-- **Storytelling:** "Welcome Back!" & "Sign in to manage your attendance system."
-- **Minimal Face Recognition Illustration:**
-  - Viewfinder with corner target brackets in `#22C55E`.
-  - Geometric facial landmark mesh SVG with animated laser scan line.
-  - Live AI indicators: "Anti-Spoofing 3D", "MATCH CONFIRMED · 99.8%".
-  - Low-latency telemetry cards (&lt; 300ms verification, Multi-terminal sync).
-  - Floating badges for touchless attendance and edge AI verification.
+### 1. Dashboard Layout (`src/components/DashboardPage.jsx`)
+* **Sidebar Navigation (`Sidebar.jsx`):**
+  * Smart Attendance logo with biometric scanner badge and application name.
+  * Nav items with Lucide React icons:
+    * **Dashboard (Active)**
+    * **Student Management**
+    * **Face Recognition**
+    * **Attendance Records**
+    * **Reports & Analytics**
+    * **Settings**
+  * Hardware telemetry badge (*"Terminals Online · AI Match Engine v4.2"*).
+  * Logout action (switches back to Login Page).
+  * Mobile responsive toggle & off-canvas drawer.
 
-### 2. Right Section (Enterprise Login Card)
-- **Welcome Back Header:** Clean typography with context subtitle.
-- **Admin Login Option:** Segmented role toggle (Staff / Operator vs. Administrator Mode with optional Security Token / PIN).
-- **Email Address Field:** Icon integration, format validation, and immediate feedback.
-- **Password Field:** Password visibility toggle (Show/Hide with Eye/EyeOff icons).
-- **Remember Me Functionality:** Persists email in `localStorage` across sessions.
-- **Forgot Password Modal:** Interactive email reset modal with validation and server communication.
-- **Green Sign In Button:** Emerald green (`#22C55E` &rarr; `#16A34A`), smooth hover, active press animations, and loading spinner state.
-- **Real Backend Authentication API Integration:**
-  - Connects to `POST /api/auth/login` (configurable at runtime or via `.env`).
-  - No fake or hardcoded login success. Real error feedback for invalid credentials or offline servers.
-  - Interactive **API Settings Modal** to test endpoint reachability and view the expected JSON payload schema.
-- **Biometric Face Scan Modal:**
-  - Interactive webcam face scan kiosk simulation for live face attendance preview.
-- **Enterprise Footer:**
-  - 256-Bit SSL Encryption, SOC2 Type II, and ISO 27001 badges.
-  - Live terminal telemetry indicator ("All Terminals Online").
-  - Biometric Privacy and Help Desk links.
+* **Top Navigation (`TopNavigation.jsx`):**
+  * Page title that dynamically updates per active menu view.
+  * Working real-time search bar that filters students and logs instantly.
+  * Notification center with unread badge and dropdown feed.
+  * User profile with avatar, name, and administrative role.
+  * Current date indicator.
+
+* **Statistics Cards (`StatCards.jsx`):**
+  * **Total Students:** 1,450 (`+4.2% vs last term`)
+  * **Present Today:** 1,328 (`+2.8% vs yesterday`)
+  * **Absent Today:** 74 (`-1.4% reduced by 12`)
+  * **Attendance Percentage:** 91.6% (`+3.1% above target`)
+
+* **Attendance Overview Chart (`AttendanceChart.jsx`):**
+  * Built with **Recharts** (`ResponsiveContainer`, `BarChart`, `Bar`, `XAxis`, `YAxis`, `Tooltip`).
+  * Grouped weekly breakdown showing **Present** (`#22C55E`), **Late** (`#F59E0B`), and **Absent** (`#F43F5E`).
+  * Custom sleek tooltip with hover stats and totals.
+
+* **Today's Attendance Summary (`TodaySummaryCard.jsx`):**
+  * Clean progress breakdown with a multi-segment progress bar.
+  * Exact counts and percentage pills for Present, Late, and Absent categories.
+
+* **Recent Attendance Table (`RecentAttendanceTable.jsx`):**
+  * Displays Student ID, Name & Avatar, Department, Date, Check-in Time, Terminal/Confidence, and Status.
+  * Colored status badges:
+    * **Present:** `#DCFCE7` background with `#16A34A` text
+    * **Late:** Amber badge with amber text
+    * **Absent:** Rose badge with rose text
+  * Real-time search filter and status filter pills (`All`, `Present`, `Late`, `Absent`).
+
+* **Interactive Sub-Views:**
+  * **Student Management:** Student directory, Face ID enrollment status, and enrollment actions.
+  * **Face Recognition Terminals:** Live biometric scanning viewport, target landmark lock, and terminal telemetry.
+  * **Attendance Records:** Historical audit logs with date picker filters and CSV export.
+  * **Reports & Analytics:** Departmental breakdown benchmarks and compliance rates.
+  * **Settings:** Biometric match threshold, late arrival grace window, 3D anti-spoofing toggle, and API URL config.
+
+---
+
+### 2. Login Page (`src/components/LoginCard.jsx` & `BrandingSection.jsx`)
+* Fully preserved Pure White + Emerald Green login interface.
+* Password visibility toggle, Remember Me persistence, and Forgot Password modal.
+* Operator / Admin role toggle.
+* Real backend authentication integration with `POST /api/auth/login`.
 
 ---
 
@@ -68,38 +97,7 @@ npm run dev
 npm run build
 ```
 
-### 4. Lint Check
+### 4. Lint Check (0 Warnings, 0 Errors)
 ```bash
 npm run lint
 ```
-
----
-
-## 🔌 Backend Authentication API Integration
-
-The application communicates with your backend authentication endpoint using a standard JSON payload:
-
-### Request: `POST /api/auth/login`
-```json
-{
-  "email": "operator@organization.com",
-  "password": "yourPasswordHere",
-  "role": "operator"
-}
-```
-
-### Expected Response:
-```json
-{
-  "token": "jwt-token-string",
-  "user": {
-    "email": "operator@organization.com",
-    "name": "Alex Carter",
-    "role": "operator"
-  }
-}
-```
-
-To configure your backend URL, either:
-1. Update `VITE_API_URL` in `.env`
-2. Or click **API Settings** in the login card footer to configure the endpoint directly in the browser.

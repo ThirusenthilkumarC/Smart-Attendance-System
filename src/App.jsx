@@ -1,72 +1,57 @@
 import React, { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import DashboardLayout from './layouts/DashboardLayout';
-import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage';
-import StudentsPage from './pages/StudentsPage';
-import AddStudentPage from './pages/AddStudentPage';
-import FaceRecognitionPage from './pages/FaceRecognitionPage';
-import AttendanceRecordsPage from './pages/AttendanceRecordsPage';
-import ReportsPage from './pages/ReportsPage';
-import SettingsPage from './pages/SettingsPage';
+import BrandingSection from './components/BrandingSection';
+import LoginCard from './components/LoginCard';
+import DashboardPage from './components/DashboardPage';
 
 export default function App() {
-  const [currentUser, setCurrentUser] = useState(() => {
-    const savedUser = localStorage.getItem('faceattend_user');
-    return savedUser
-      ? JSON.parse(savedUser)
-      : {
-          username: 'admin',
-          name: 'System Administrator',
-          email: 'admin@faceattend.com',
-          role: 'admin',
-        };
+  // Allow direct access to the requested Dashboard while keeping the Login page intact
+  const [currentView, setCurrentView] = useState('dashboard');
+  const [currentUser, setCurrentUser] = useState({
+    name: 'Dr. Sarah Mitchell',
+    email: 'sarah.mitchell@faceattend.edu',
+    role: 'admin',
+    department: 'Attendance & Biometrics',
   });
 
   const handleLoginSuccess = (user) => {
     setCurrentUser(user);
-    localStorage.setItem('faceattend_user', JSON.stringify(user));
+    setCurrentView('dashboard');
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('faceattend_user');
-    localStorage.removeItem('faceattend_token');
-    sessionStorage.removeItem('faceattend_token');
-    setCurrentUser(null);
+    sessionStorage.removeItem('faceattend_auth_token');
+    setCurrentView('login');
   };
 
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Login Page */}
-        <Route
-          path="/login"
-          element={<LoginPage onLoginSuccess={handleLoginSuccess} />}
+    <div className="min-h-screen bg-white">
+      {currentView === 'dashboard' ? (
+        <DashboardPage
+          user={currentUser}
+          onLogout={handleLogout}
         />
+      ) : (
+        /* Preserved Login Page */
+        <div className="relative min-h-screen w-full flex flex-col lg:flex-row bg-white selection:bg-[#DCFCE7] selection:text-[#16A34A]">
+          {/* Quick link to return to Dashboard during development / review */}
+          <button
+            onClick={() => setCurrentView('dashboard')}
+            className="fixed top-4 right-4 z-50 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#16A34A] bg-[#DCFCE7] border border-[#22C55E]/30 shadow-sm hover:bg-[#22C55E] hover:text-white transition-all cursor-pointer"
+          >
+            ← Open Smart Attendance Dashboard
+          </button>
 
-        {/* Protected Dashboard Layout & Pages */}
-        <Route
-          path="/"
-          element={
-            <DashboardLayout
-              user={currentUser}
-              onLogout={handleLogout}
-            />
-          }
-        >
-          <Route index element={<DashboardPage />} />
-          <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="students" element={<StudentsPage />} />
-          <Route path="students/add" element={<AddStudentPage />} />
-          <Route path="face-recognition" element={<FaceRecognitionPage />} />
-          <Route path="attendance" element={<AttendanceRecordsPage />} />
-          <Route path="reports" element={<ReportsPage />} />
-          <Route path="settings" element={<SettingsPage onLogout={handleLogout} />} />
-        </Route>
+          {/* Left Section: Branding & Facial Biometric Showcase */}
+          <div className="w-full lg:w-1/2 xl:w-5/12">
+            <BrandingSection />
+          </div>
 
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+          {/* Right Section: Enterprise Login Card */}
+          <div className="w-full lg:w-1/2 xl:w-7/12 flex items-center justify-center bg-white">
+            <LoginCard onLoginSuccess={handleLoginSuccess} />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

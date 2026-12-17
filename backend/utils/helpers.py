@@ -30,8 +30,10 @@ def row_to_dict(row):
     if row is None:
         return None
     d = dict(row)
-    # Mask face_encoding from responses for performance & privacy
-    if "face_encoding" in d and d["face_encoding"] is not None:
-        d["has_face_encoding"] = True
-        del d["face_encoding"]
+    # Never expose raw or encrypted face embeddings through frontend API responses
+    has_encoding = bool(d.get("face_encoding") or d.get("embedding_encrypted"))
+    for sensitive_key in ("face_encoding", "embedding_encrypted"):
+        if sensitive_key in d:
+            del d[sensitive_key]
+    d["has_face_encoding"] = has_encoding
     return d

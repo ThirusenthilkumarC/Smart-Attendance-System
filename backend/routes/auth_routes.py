@@ -1,9 +1,10 @@
 from flask import Blueprint, request, jsonify
-from werkzeug.security import check_password_hash, generate_password_hash
-import jwt
+from werkzeug.security import check_password_hash
 import datetime
+import secrets
+from config import SESSION_TTL_HOURS
 from database.db import get_db_connection
-from config import SECRET_KEY
+from utils.auth_middleware import extract_bearer_token, get_authenticated_session
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -24,30 +25,32 @@ def login():
         (email_or_user.strip(), email_or_user.strip())
     )
     admin = cursor.fetchone()
-    conn.close()
 
     if not admin:
+        conn.close()
         return jsonify({"success": False, "error": "Invalid credentials. Admin account not found."}), 401
 
     if not check_password_hash(admin["password_hash"], password):
+        conn.close()
         return jsonify({"success": False, "error": "Incorrect password. Please verify your credentials."}), 401
 
-    # Generate JWT token
-    token = jwt.encode(
-        {
-            "id": admin["id"],
-            "username": admin["username"],
-            "email": admin["email"],
-            "role": "admin",
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(days=7),
-        },
-        SECRET_KEY,
-        algorithm="HS256"
-    )
+    # Generate secure auth session token and persist in SQLite
+    token = f"fa_tok_{secrets.token_urlsafe(32)}"
+    expires_at = (
+        datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=SESSION_TTL_HOURS)
+    ).isoformat()
+
+    cursor.execute("""
+    INSERT INTO auth_sessions (token, user_id, username, email, name, role, expires_at)
+    VALUES (?, ?, ?, ?, ?, 'admin', ?)
+    """, (token, admin["id"], admin["username"], admin["email"], admin["name"], expires_at))
+    conn.commit()
+    conn.close()
 
     return jsonify({
         "success": True,
         "token": token,
+        "expires_at": expires_at,
         "user": {
             "id": admin["id"],
             "username": admin["username"],
@@ -60,11 +63,34 @@ def login():
 
 @auth_bp.route("/logout", methods=["POST"])
 def logout():
+    token = extract_bearer_token()
+    if token:
+        conn = get_db_connection()
+        conn.execute("DELETE FROM auth_sessions WHERE token = ?", (token,))
+        conn.commit()
+        conn.close()
     return jsonify({"success": True, "message": "Logged out successfully."})
+
+@auth_bp.route("/verify", methods=["GET"])
+def verify_session():
+    token = extract_bearer_token()
+    session = get_authenticated_session(token)
+    if not session:
+        return jsonify({"success": False, "authenticated": False}), 401
+    return jsonify({
+        "success": True,
+        "authenticated": True,
+        "user": {
+            "id": session["user_id"],
+            "username": session["username"],
+            "email": session["email"],
+            "name": session["name"],
+            "role": session["role"],
+        }
+    })
 
 @auth_bp.route("/profile", methods=["GET"])
 def profile():
-    # In a full app with token auth, or fallback to default admin info
     conn = get_db_connection()
     admin = conn.execute("SELECT id, username, email, name, created_at FROM admin LIMIT 1").fetchone()
     conn.close()

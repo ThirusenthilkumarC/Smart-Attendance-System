@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import BrandingSection from './components/BrandingSection';
 import LoginCard from './components/LoginCard';
 import DashboardPage from './components/DashboardPage';
+import { authService } from './services/authService';
 
 export default function App() {
   // Allow direct access to the requested Dashboard while keeping the Login page intact
@@ -18,8 +19,8 @@ export default function App() {
     setCurrentView('dashboard');
   };
 
-  const handleLogout = () => {
-    sessionStorage.removeItem('faceattend_auth_token');
+  const handleLogout = async () => {
+    await authService.logout();
     setCurrentView('login');
   };
 
@@ -28,6 +29,7 @@ export default function App() {
       {currentView === 'dashboard' ? (
         <DashboardPage
           user={currentUser}
+          onUserAuthenticated={(authedUser) => setCurrentUser(authedUser)}
           onLogout={handleLogout}
         />
       ) : (

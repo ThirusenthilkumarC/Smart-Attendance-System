@@ -10,13 +10,22 @@ import FaceRecognitionView from './dashboard/FaceRecognitionView';
 import AttendanceRecordsView from './dashboard/AttendanceRecordsView';
 import ReportsView from './dashboard/ReportsView';
 import SettingsView from './dashboard/SettingsView';
+import AdminAuthModal from './AdminAuthModal';
 import { attendanceService } from '../services/attendanceService';
+import { authService } from '../services/authService';
 import { Info } from 'lucide-react';
 
-export default function DashboardPage({ user, onLogout }) {
+export default function DashboardPage({ user, onUserAuthenticated, onLogout }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  // Real backend authorization state
+  const [isAdminAuthorized, setIsAdminAuthorized] = useState(false);
+  const [authorizedUser, setAuthorizedUser] = useState(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authReason, setAuthReason] = useState('');
+  const [prefillFaceStudent, setPrefillFaceStudent] = useState(null);
 
   // Live or sample attendance data states
   const [stats, setStats] = useState(null);
@@ -24,6 +33,29 @@ export default function DashboardPage({ user, onLogout }) {
   const [recentRecords, setRecentRecords] = useState([]);
   const [isLiveBackend, setIsLiveBackend] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    authService.verifySession().then((res) => {
+      setIsAdminAuthorized(Boolean(res.authenticated && res.user?.role === 'admin'));
+      setAuthorizedUser(res.user || null);
+    });
+  }, []);
+
+  const handleRequireAuth = (reason = '') => {
+    setAuthReason(reason);
+    setAuthModalOpen(true);
+  };
+
+  const handleAuthSuccess = (authedUser) => {
+    setIsAdminAuthorized(authedUser?.role === 'admin');
+    setAuthorizedUser(authedUser);
+    if (onUserAuthenticated) onUserAuthenticated(authedUser);
+  };
+
+  const handleStartFaceScanForStudent = (student) => {
+    setPrefillFaceStudent(student || null);
+    setActiveTab('face-recognition');
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -148,11 +180,21 @@ export default function DashboardPage({ user, onLogout }) {
           )}
 
           {activeTab === 'students' && (
-            <StudentManagementView students={recentRecords} />
+            <StudentManagementView
+              isAdminAuthorized={isAdminAuthorized}
+              onRequireAuth={handleRequireAuth}
+              onStartFaceScanForStudent={handleStartFaceScanForStudent}
+            />
           )}
 
           {activeTab === 'face-recognition' && (
-            <FaceRecognitionView />
+            <FaceRecognitionView
+              isAdminAuthorized={isAdminAuthorized}
+              authorizedUser={authorizedUser}
+              onRequireAuth={handleRequireAuth}
+              prefillStudent={prefillFaceStudent}
+              onClearPrefill={() => setPrefillFaceStudent(null)}
+            />
           )}
 
           {activeTab === 'attendance' && (
@@ -167,10 +209,20 @@ export default function DashboardPage({ user, onLogout }) {
           )}
 
           {activeTab === 'settings' && (
-            <SettingsView />
+            <SettingsView
+              isAdminAuthorized={isAdminAuthorized}
+              onRequireAuth={handleRequireAuth}
+            />
           )}
         </main>
       </div>
+
+      <AdminAuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={handleAuthSuccess}
+        reason={authReason}
+      />
     </div>
   );
 }

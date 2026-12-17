@@ -1,78 +1,103 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Camera, CheckCircle2, Shield, Sparkles } from 'lucide-react';
+import { X, Camera, CheckCircle2, XCircle, Shield, Sparkles, Loader2 } from 'lucide-react';
+import { faceService } from '../services/faceService';
+import { captureVideoFrame } from '../utils/cameraUtils';
 
 export default function KioskFaceScanModal({ isOpen, onClose, onFaceVerified }) {
   const [streamActive, setStreamActive] = useState(false);
   const [cameraError, setCameraError] = useState(null);
   const [isScanning, setIsScanning] = useState(false);
-  const [scanProgress, setScanProgress] = useState(0);
-  const [verifiedEmployee, setVerifiedEmployee] = useState(null);
+  const [result, setResult] = useState(null);
+  const [errorMsg, setErrorMsg] = useState('');
   const videoRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return;
 
     let stream = null;
+    let active = true;
 
-    // Attempt to access webcam for realistic touchless biometric demonstration
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      Promise.resolve().then(() => {
+        if (active) setCameraError('Browser camera access is not available on this device.');
+      });
+      return () => {
+        active = false;
+      };
+    }
+
     navigator.mediaDevices
-      ?.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } })
+      .getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } })
       .then((mediaStream) => {
+        if (!active) {
+          mediaStream.getTracks().forEach((track) => track.stop());
+          return;
+        }
         stream = mediaStream;
+        setResult(null);
+        setErrorMsg('');
+        setCameraError(null);
         if (videoRef.current) {
           videoRef.current.srcObject = mediaStream;
-          videoRef.current.play();
+          videoRef.current.play().catch(() => {});
           setStreamActive(true);
         }
       })
       .catch(() => {
-        setCameraError('Webcam access was not granted or is unavailable on this device. Simulation mode enabled.');
+        if (!active) return;
+        setCameraError('Webcam access was denied or no camera was found. Camera access is required for real face recognition.');
         setStreamActive(false);
       });
 
     return () => {
+      active = false;
       if (stream) {
         stream.getTracks().forEach((track) => track.stop());
       }
+      setStreamActive(false);
     };
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleStartScan = () => {
-    setIsScanning(true);
-    setScanProgress(0);
-    setVerifiedEmployee(null);
+  const handleStartScan = async () => {
+    if (!streamActive || !videoRef.current) return;
+    const frame = captureVideoFrame(videoRef.current);
+    if (!frame) {
+      setErrorMsg('Camera feed is still initializing. Please try again.');
+      return;
+    }
 
-    const interval = setInterval(() => {
-      setScanProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsScanning(false);
-          setVerifiedEmployee({
-            name: 'Dr. Sarah Mitchell',
-            department: 'Computer Science & AI',
-            id: 'EMP-9042',
-            matchScore: '99.85%',
-            timestamp: new Date().toLocaleTimeString(),
-          });
-          return 100;
-        }
-        return prev + 15;
-      });
-    }, 200);
+    setIsScanning(true);
+    setErrorMsg('');
+    setResult(null);
+
+    try {
+      const res = await faceService.recognizeFace(frame.base64, true);
+      setResult(res);
+    } catch (err) {
+      setErrorMsg(err.message || 'Could not connect to face recognition backend.');
+    } finally {
+      setIsScanning(false);
+    }
   };
 
   const handleConfirmLogin = () => {
-    if (onFaceVerified && verifiedEmployee) {
-      onFaceVerified(verifiedEmployee);
+    if (onFaceVerified && result?.recognized && result.student) {
+      onFaceVerified({
+        name: result.student.name,
+        department: result.student.department,
+        id: result.student.student_id,
+        matchScore: `${result.confidence}%`,
+        timestamp: result.check_in_time || new Date().toLocaleTimeString(),
+      });
     }
     onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div 
+      <div
         className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E5E7EB] overflow-hidden"
         role="dialog"
         aria-modal="true"
@@ -80,7 +105,7 @@ export default function KioskFaceScanModal({ isOpen, onClose, onFaceVerified }) 
       >
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full text-[#9CA3AF] hover:text-[#374151] hover:bg-[#F3F4F6] transition-colors z-20"
+          className="absolute top-5 right-5 p-2 rounded-full text-[#9CA3AF] hover:text-[#374151] hover:bg-[#F3F4F6] transition-colors z-20 cursor-pointer"
           aria-label="Close modal"
         >
           <X className="w-5 h-5" />
@@ -95,7 +120,7 @@ export default function KioskFaceScanModal({ isOpen, onClose, onFaceVerified }) 
               Biometric Face Verification
             </h2>
             <p className="text-xs text-[#9CA3AF]">
-              Touchless attendance terminal authentication
+              Real-time OpenCV face recognition terminal
             </p>
           </div>
         </div>
@@ -120,13 +145,11 @@ export default function KioskFaceScanModal({ isOpen, onClose, onFaceVerified }) 
 
           {/* Scanner Overlay UI */}
           <div className="absolute inset-0 pointer-events-none p-4 flex flex-col justify-between">
-            {/* Corner guide brackets */}
             <div className="flex justify-between">
               <div className="w-6 h-6 border-t-2 border-l-2 border-[#22C55E] rounded-tl" />
               <div className="w-6 h-6 border-t-2 border-r-2 border-[#22C55E] rounded-tr" />
             </div>
 
-            {/* Scanning beam during active scan */}
             {isScanning && (
               <div className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#22C55E] to-transparent shadow-[0_0_15px_#22C55E] animate-scan-line" />
             )}
@@ -137,65 +160,68 @@ export default function KioskFaceScanModal({ isOpen, onClose, onFaceVerified }) 
             </div>
           </div>
 
-          {/* Verification Badge */}
-          {verifiedEmployee && (
-            <div className="absolute inset-0 bg-white/95 backdrop-blur-xs p-5 flex flex-col items-center justify-center text-center animate-in zoom-in-95 duration-200">
+          {/* Recognized Result Overlay */}
+          {result?.recognized && result.student && (
+            <div className="absolute inset-0 bg-white/95 backdrop-blur-xs p-5 flex flex-col items-center justify-center text-center">
               <div className="w-12 h-12 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-3">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#16A34A] mb-0.5">
-                Biometric Match Verified
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#16A34A] mb-1">
+                Face Recognized Successfully
               </p>
-              <h3 className="text-lg font-bold text-[#374151]">{verifiedEmployee.name}</h3>
-              <p className="text-xs text-[#9CA3AF] mb-3">
-                {verifiedEmployee.department} · {verifiedEmployee.id}
+              <h3 className="text-lg font-bold text-[#374151]">{result.student.name}</h3>
+              <p className="text-xs text-[#9CA3AF] mb-3 font-mono">
+                {result.student.student_id} · {result.student.department}
               </p>
               <div className="flex items-center gap-3 text-xs bg-[#F9FAFB] border border-[#E5E7EB] py-1.5 px-3 rounded-xl mb-4">
-                <span className="text-[#374151] font-medium">Confidence: <strong>{verifiedEmployee.matchScore}</strong></span>
+                <span className="text-[#374151] font-medium">Confidence: <strong>{result.confidence}%</strong></span>
                 <span className="text-[#9CA3AF]">|</span>
-                <span className="text-[#374151]">Time: {verifiedEmployee.timestamp}</span>
+                <span className="text-[#374151]">{result.status || 'Verified'}</span>
               </div>
               <button
                 type="button"
                 onClick={handleConfirmLogin}
-                className="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#22C55E] hover:bg-[#16A34A] shadow-md transition-all flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#22C55E] hover:bg-[#16A34A] shadow-md transition-all cursor-pointer"
               >
-                Proceed to Dashboard
+                Continue
               </button>
             </div>
           )}
         </div>
 
-        {/* Scan Actions */}
-        {!verifiedEmployee && (
+        {errorMsg && (
+          <div className="mb-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+            {errorMsg}
+          </div>
+        )}
+
+        {result && !result.recognized && (
+          <div className="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
+            <XCircle className="w-4 h-4 shrink-0" />
+            <span>
+              <strong>{result.detected ? 'Unknown Face' : 'No Face Detected'}</strong> —{' '}
+              {result.detected
+                ? `No matching registered template (${result.confidence || 0}% match).`
+                : 'Position your face clearly inside the frame.'}
+            </span>
+          </div>
+        )}
+
+        {!result?.recognized && (
           <div className="space-y-3">
-            {isScanning ? (
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-[#374151]">
-                  <span>Analyzing facial landmarks...</span>
-                  <span className="text-[#16A34A]">{scanProgress}%</span>
-                </div>
-                <div className="w-full bg-[#E5E7EB] h-2 rounded-full overflow-hidden">
-                  <div
-                    className="bg-[#22C55E] h-full transition-all duration-200"
-                    style={{ width: `${scanProgress}%` }}
-                  />
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleStartScan}
-                className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#22C55E] hover:bg-[#16A34A] shadow-md shadow-[#22C55E]/20 transition-all flex items-center justify-center gap-2"
-              >
-                <Sparkles className="w-4 h-4" />
-                Scan Face for Attendance
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleStartScan}
+              disabled={!streamActive || isScanning}
+              className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#22C55E] hover:bg-[#16A34A] shadow-md shadow-[#22C55E]/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {isScanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              <span>{isScanning ? 'Scanning Face...' : 'Scan Face for Attendance'}</span>
+            </button>
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#9CA3AF]">
               <Shield className="w-3.5 h-3.5 text-[#22C55E]" />
-              <span>Encrypted biometric templates adhering to ISO/IEC 19794</span>
+              <span>Real OpenCV biometric matching against encrypted SQLite templates</span>
             </div>
           </div>
         )}

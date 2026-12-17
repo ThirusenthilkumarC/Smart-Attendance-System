@@ -46,7 +46,58 @@ def init_db():
         phone TEXT,
         photo_path TEXT,
         face_encoding TEXT,
+        face_registered_at TIMESTAMP,
+        face_scan_status TEXT DEFAULT 'Not Registered',
+        biometric_consent INTEGER DEFAULT 0,
+        biometric_consent_at TIMESTAMP,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    """)
+
+    # Safely migrate existing students table columns if needed
+    cursor.execute("PRAGMA table_info(students)")
+    existing_student_cols = {row[1] for row in cursor.fetchall()}
+    student_migrations = [
+        ("face_registered_at", "TIMESTAMP"),
+        ("face_scan_status", "TEXT DEFAULT 'Not Registered'"),
+        ("biometric_consent", "INTEGER DEFAULT 0"),
+        ("biometric_consent_at", "TIMESTAMP"),
+    ]
+    for col_name, col_type in student_migrations:
+        if col_name not in existing_student_cols:
+            cursor.execute(f"ALTER TABLE students ADD COLUMN {col_name} {col_type}")
+
+    # 2b. Face Templates Table (Encrypted Biometric Storage)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS face_templates (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT UNIQUE NOT NULL,
+        embedding_encrypted TEXT NOT NULL,
+        sample_count INTEGER DEFAULT 1,
+        scan_status TEXT DEFAULT 'Registered & Verified',
+        consent_given INTEGER NOT NULL DEFAULT 0,
+        consent_timestamp TIMESTAMP,
+        image_retained INTEGER DEFAULT 0,
+        protected_image_filename TEXT,
+        registered_by TEXT,
+        registered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (student_id) REFERENCES students (student_id) ON DELETE CASCADE
+    );
+    """)
+
+    # 2c. Auth Sessions Table
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS auth_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        token TEXT UNIQUE NOT NULL,
+        user_id INTEGER NOT NULL,
+        username TEXT NOT NULL,
+        email TEXT NOT NULL,
+        name TEXT,
+        role TEXT NOT NULL DEFAULT 'admin',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        expires_at TEXT NOT NULL
     );
     """)
 
@@ -75,10 +126,17 @@ def init_db():
         min_confidence REAL DEFAULT 0.65,
         auto_checkout_time TEXT DEFAULT '17:00',
         camera_device_index INTEGER DEFAULT 0,
+        image_retention_enabled INTEGER DEFAULT 1,
         system_name TEXT DEFAULT 'FaceAttend Smart Attendance System',
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
     """)
+
+    # Safely migrate existing settings table columns if needed
+    cursor.execute("PRAGMA table_info(settings)")
+    existing_settings_cols = {row[1] for row in cursor.fetchall()}
+    if "image_retention_enabled" not in existing_settings_cols:
+        cursor.execute("ALTER TABLE settings ADD COLUMN image_retention_enabled INTEGER DEFAULT 1")
 
     # Seed Default Admin if none exists
     cursor.execute("SELECT id FROM admin WHERE username = ?", (DEFAULT_ADMIN_USER,))

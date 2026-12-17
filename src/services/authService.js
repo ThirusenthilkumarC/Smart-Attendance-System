@@ -14,6 +14,69 @@ export const authService = {
   },
 
   /**
+   * Retrieves the base API URL (e.g. http://localhost:5000/api)
+   */
+  getApiBase: () => {
+    const loginUrl = authService.getApiUrl();
+    return loginUrl.replace(/\/auth\/login\/?$/, '').replace(/\/+$/, '');
+  },
+
+  /**
+   * Retrieves active backend session token
+   */
+  getToken: () => {
+    return sessionStorage.getItem('faceattend_auth_token') || localStorage.getItem('faceattend_auth_token') || null;
+  },
+
+  /**
+   * Clears stored session tokens
+   */
+  clearToken: () => {
+    sessionStorage.removeItem('faceattend_auth_token');
+    localStorage.removeItem('faceattend_auth_token');
+  },
+
+  /**
+   * Verifies current session token with backend
+   */
+  verifySession: async () => {
+    const token = authService.getToken();
+    if (!token) return { authenticated: false, user: null };
+    try {
+      const res = await fetch(`${authService.getApiBase()}/auth/verify`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        authService.clearToken();
+        return { authenticated: false, user: null };
+      }
+      const data = await res.json();
+      return { authenticated: Boolean(data.authenticated), user: data.user || null };
+    } catch {
+      return { authenticated: false, user: null };
+    }
+  },
+
+  /**
+   * Logs out from backend and clears local session token
+   */
+  logout: async () => {
+    const token = authService.getToken();
+    try {
+      if (token) {
+        await fetch(`${authService.getApiBase()}/auth/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      }
+    } catch {
+      // Ignore network errors during logout
+    } finally {
+      authService.clearToken();
+    }
+  },
+
+  /**
    * Updates the configured API URL
    */
   setApiUrl: (url) => {

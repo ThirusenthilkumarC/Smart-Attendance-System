@@ -1,123 +1,164 @@
-import React, { useState } from 'react';
-import { 
-  ScanFace, 
-  Cpu
-} from 'lucide-react';
-import BiometricIllustration from '../BiometricIllustration';
+import React, { useState, useEffect, useCallback } from 'react';
+import { ScanFace, UserPlus, Sparkles, ClipboardCheck, ShieldCheck, ShieldAlert } from 'lucide-react';
+import FaceScanRegistrationPanel from './face/FaceScanRegistrationPanel';
+import LiveFaceRecognitionPanel from './face/LiveFaceRecognitionPanel';
+import FaceRegistrationStatusPanel from './face/FaceRegistrationStatusPanel';
+import { faceService } from '../../services/faceService';
 
-export default function FaceRecognitionView() {
-  const [activeTerminal, setActiveTerminal] = useState('TERMINAL_01');
+export default function FaceRecognitionView({
+  isAdminAuthorized,
+  authorizedUser,
+  onRequireAuth,
+  initialSubTab = 'scan',
+  prefillStudent = null,
+  onClearPrefill,
+}) {
+  const [subTab, setSubTab] = useState(prefillStudent ? 'scan' : initialSubTab);
+  const [statuses, setStatuses] = useState([]);
+  const [loadingStatuses, setLoadingStatuses] = useState(false);
+  const [imageRetentionEnabled, setImageRetentionEnabled] = useState(true);
+  const [localPrefill, setLocalPrefill] = useState(prefillStudent);
 
-  const terminals = [
-    { id: 'TERMINAL_01', name: 'Main Campus Entrance - Terminal A', status: 'Online', fps: '30 FPS', latency: '180ms', matchRate: '99.8%' },
-    { id: 'TERMINAL_02', name: 'Science Block - Terminal B', status: 'Online', fps: '28 FPS', latency: '210ms', matchRate: '99.5%' },
-    { id: 'TERMINAL_03', name: 'Engineering Block - Gate 1', status: 'Online', fps: '30 FPS', latency: '165ms', matchRate: '99.9%' },
-    { id: 'TERMINAL_04', name: 'Library & Auditorium Gate', status: 'Standby', fps: '0 FPS', latency: '—', matchRate: '99.7%' },
+  const loadStatusesAndSettings = useCallback(async () => {
+    setLoadingStatuses(true);
+    try {
+      const [statusRes, settingsRes] = await Promise.all([
+        faceService.getAllFaceStatuses(),
+        faceService.getSettings().catch(() => null),
+      ]);
+      setStatuses(statusRes.statuses || []);
+      if (settingsRes?.settings) {
+        setImageRetentionEnabled(Boolean(settingsRes.settings.image_retention_enabled));
+      }
+    } catch {
+      // Backend offline or unreachable
+    } finally {
+      setLoadingStatuses(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      faceService.getAllFaceStatuses(),
+      faceService.getSettings().catch(() => null),
+    ])
+      .then(([statusRes, settingsRes]) => {
+        if (!active) return;
+        setStatuses(statusRes.statuses || []);
+        if (settingsRes?.settings) {
+          setImageRetentionEnabled(Boolean(settingsRes.settings.image_retention_enabled));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleRescanStudent = (student) => {
+    setLocalPrefill(student);
+    setSubTab('scan');
+  };
+
+  const tabs = [
+    { id: 'scan', label: 'Face Scan & Registration', icon: UserPlus },
+    { id: 'recognize', label: 'Face Recognition', icon: Sparkles },
+    { id: 'status', label: 'Registration Status', icon: ClipboardCheck },
   ];
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white p-6 rounded-2xl border border-[#E5E7EB] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white p-6 rounded-2xl border border-[#E5E7EB] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
               <ScanFace className="w-4 h-4" />
             </div>
-            <h2 className="text-xl font-bold text-[#0F172A]">Face Recognition Terminals & Telemetry</h2>
+            <h2 className="text-xl font-bold text-[#0F172A]">
+              Face Scan, Registration &amp; Recognition
+            </h2>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Real-time optical feed, 3D anti-spoofing engine, and hardware edge nodes
+            Live OpenCV face detection, multi-angle enrollment, encrypted SQLite storage, and real-time verification
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1.5 rounded-xl bg-[#DCFCE7] text-[#16A34A] text-xs font-bold flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E] animate-ping" />
-            3 Terminals Active
-          </span>
-        </div>
-      </div>
-
-      {/* Grid: Live Feed Simulation + Terminal Telemetry */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Terminal Live Biometric Feed */}
-        <div className="lg:col-span-7 bg-white p-6 rounded-2xl border border-[#E5E7EB] shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E5E7EB]">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#16A34A]">Live Biometric Viewport</span>
-              <p className="text-sm font-bold text-[#0F172A]">AI Landmark Target Lock</p>
-            </div>
-            <span className="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-1 rounded">
-              ISO/IEC 19794-5
+        <div className="flex flex-wrap items-center gap-2.5">
+          {isAdminAuthorized ? (
+            <span className="px-3 py-1.5 rounded-xl bg-[#DCFCE7] text-[#16A34A] text-xs font-bold flex items-center gap-1.5 border border-[#22C55E]/30">
+              <ShieldCheck className="w-4 h-4" />
+              <span>Authorized: {authorizedUser?.name || authorizedUser?.username || 'Admin'}</span>
             </span>
-          </div>
-
-          <div className="py-4 flex justify-center">
-            <BiometricIllustration />
-          </div>
-
-          <div className="pt-4 mt-2 border-t border-[#E5E7EB] grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="p-2 bg-slate-50 rounded-xl">
-              <span className="text-slate-400 block text-[10px]">Liveness</span>
-              <span className="font-bold text-[#16A34A]">3D Verified</span>
-            </div>
-            <div className="p-2 bg-slate-50 rounded-xl">
-              <span className="text-slate-400 block text-[10px]">Processing</span>
-              <span className="font-bold text-[#0F172A]">Edge Neural v4</span>
-            </div>
-            <div className="p-2 bg-slate-50 rounded-xl">
-              <span className="text-slate-400 block text-[10px]">Confidence</span>
-              <span className="font-bold text-[#16A34A]">99.8% Match</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Terminals List */}
-        <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-[#E5E7EB] shadow-xs flex flex-col justify-between">
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4">
-              Registered Biometric Terminals
-            </h3>
-            <div className="space-y-3">
-              {terminals.map((term) => (
-                <div
-                  key={term.id}
-                  onClick={() => setActiveTerminal(term.id)}
-                  className={`p-4 rounded-xl border transition-all cursor-pointer ${
-                    activeTerminal === term.id
-                      ? 'border-[#22C55E] bg-[#DCFCE7]/20 shadow-xs'
-                      : 'border-[#E5E7EB] bg-slate-50 hover:bg-slate-100/70'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-sm font-bold text-[#0F172A]">{term.name}</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      term.status === 'Online'
-                        ? 'bg-[#DCFCE7] text-[#16A34A]'
-                        : 'bg-slate-200 text-slate-600'
-                    }`}>
-                      {term.status}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-4 text-xs text-slate-500 font-mono">
-                    <span>Frame: {term.fps}</span>
-                    <span>Ping: {term.latency}</span>
-                    <span className="text-[#16A34A] font-semibold">{term.matchRate}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-6 p-4 rounded-xl bg-[#DCFCE7]/50 border border-[#22C55E]/30 text-xs text-slate-600 flex items-start gap-2.5">
-            <Cpu className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
-            <p>
-              Hardware acceleration active on 3 edge nodes. Real-time encryption secures captured biometric hashes before database sync.
-            </p>
-          </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onRequireAuth('Sign in as an authorized administrator to register or delete biometric data.')}
+              className="px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <ShieldAlert className="w-4 h-4 text-amber-600" />
+              <span>Sign In as Admin</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {/* Sub-Navigation Pills */}
+      <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-[#E5E7EB] shadow-xs w-fit">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = subTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSubTab(tab.id)}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                active
+                  ? 'bg-[#22C55E] text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-[#0F172A]'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active Sub-View */}
+      {subTab === 'scan' && (
+        <FaceScanRegistrationPanel
+          key={localPrefill?.student_id || 'new'}
+          isAdminAuthorized={isAdminAuthorized}
+          onRequireAuth={onRequireAuth}
+          prefillStudent={localPrefill}
+          onClearPrefill={() => {
+            setLocalPrefill(null);
+            if (onClearPrefill) onClearPrefill();
+          }}
+          imageRetentionEnabled={imageRetentionEnabled}
+          onRegistrationComplete={() => {
+            loadStatusesAndSettings();
+          }}
+          onGoToRecognize={() => setSubTab('recognize')}
+        />
+      )}
+
+      {subTab === 'recognize' && <LiveFaceRecognitionPanel />}
+
+      {subTab === 'status' && (
+        <FaceRegistrationStatusPanel
+          statuses={statuses}
+          loading={loadingStatuses}
+          imageRetentionEnabled={imageRetentionEnabled}
+          isAdminAuthorized={isAdminAuthorized}
+          onRequireAuth={onRequireAuth}
+          onRefresh={loadStatusesAndSettings}
+          onRescanStudent={handleRescanStudent}
+        />
+      )}
     </div>
   );
 }
